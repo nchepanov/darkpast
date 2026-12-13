@@ -3,20 +3,15 @@ object Form1: TForm1
   Top = 97
   Width = 629
   Height = 606
-  Caption = #1052#1086#1076#1077#1083#1080#1088#1086#1074#1072#1085#1080#1077' '#1084#1085#1086#1075#1086#1087#1086#1083#1086#1089#1085#1086#1075#1086' '#1076#1074#1080#1078#1077#1085#1080#1103
+  Caption = 'Multi-lane traffic simulation'
   Color = clBtnFace
-  Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -11
-  Font.Name = 'MS Sans Serif'
   Font.Style = []
   Menu = MainMenu1
-  OldCreateOrder = False
   WindowState = wsMaximized
   OnCreate = FormCreate
   OnPaint = FormPaint
-  PixelsPerInch = 96
-  TextHeight = 13
   object BitBtn1: TBitBtn
     Left = 8
     Top = 8
@@ -223,7 +218,7 @@ object Form1: TForm1
     Top = 8
     Width = 96
     Height = 33
-    Caption = #1042#1088#1077#1084#1103
+    Caption = 'Time'
     TabOrder = 2
     object Label1: TLabel
       Left = 8
@@ -238,7 +233,7 @@ object Form1: TForm1
     Top = 8
     Width = 74
     Height = 33
-    Caption = #1053#1072#1089#1090#1088#1086#1081#1082#1080
+    Caption = 'Settings'
     TabOrder = 3
     OnClick = N2Click
   end
@@ -265,45 +260,14 @@ object Form1: TForm1
     Top = 163
     Width = 193
     Height = 182
-    AllowPanning = pmNone
-    AllowZoom = False
-    AnimatedZoomSteps = 13
-    BackWall.Brush.Color = clWhite
-    BackWall.Brush.Style = bsClear
-    LeftWall.Brush.Color = clWhite
-    MarginBottom = 0
-    MarginLeft = 0
-    MarginRight = 5
-    MarginTop = 0
     Title.Text.Strings = (
-      #1059#1076#1086#1074#1083#1077#1090#1074#1086#1088#1077#1085#1085#1086#1089#1090#1100' '#1090#1077#1082#1091#1097#1077#1081' '#1089#1082#1086#1088#1086#1089#1090#1100#1102)
-    LeftAxis.Automatic = False
-    LeftAxis.AutomaticMaximum = False
-    LeftAxis.AutomaticMinimum = False
-    LeftAxis.ExactDateTime = False
-    LeftAxis.LabelsMultiLine = True
-    LeftAxis.LabelsOnAxis = False
-    LeftAxis.Maximum = 101.000000000000000000
+      'Satisfaction with current speed')
+    Title.Visible = True
     Legend.Visible = False
-    RightAxis.TickLength = 5
-    View3D = False
-    View3DOptions.ZoomText = False
-    BevelOuter = bvNone
-    TabOrder = 6
+    BackColor = clWhite
+    Color = clWhite
     object Series1: TBarSeries
-      Marks.ArrowLength = 5
-      Marks.Style = smsValue
-      Marks.Visible = True
-      SeriesColor = clRed
-      ValueFormat = '#,##0%'
-      XValues.DateTime = False
-      XValues.Name = 'X'
-      XValues.Multiplier = 1.000000000000000000
-      XValues.Order = loAscending
-      YValues.DateTime = False
-      YValues.Name = 'Bar'
-      YValues.Multiplier = 1.000000000000000000
-      YValues.Order = loNone
+      BarBrush.Color = clRed
     end
   end
   object Chart2: TChart
@@ -311,48 +275,14 @@ object Form1: TForm1
     Top = 161
     Width = 157
     Height = 176
-    AllowPanning = pmNone
-    AllowZoom = False
-    AnimatedZoomSteps = 13
-    BackWall.Brush.Color = clWhite
-    BackWall.Brush.Style = bsClear
-    Foot.AdjustFrame = False
-    LeftWall.Brush.Color = clWhite
-    MarginBottom = 0
-    MarginLeft = 0
-    MarginRight = 5
-    MarginTop = 0
-    Title.Brush.Color = clWhite
-    Title.Brush.Style = bsClear
-    Title.Color = clWhite
     Title.Text.Strings = (
-      #1059#1076#1086#1074#1083#1077#1090#1074#1086#1088#1077#1085#1085#1086#1089#1090#1100' '#1089#1088#1077#1076#1085#1077#1081' '#1087#1091#1090#1077#1074#1086#1081' '#1089#1082#1086#1088#1086#1089#1090#1100#1102)
-    LeftAxis.Automatic = False
-    LeftAxis.AutomaticMaximum = False
-    LeftAxis.AutomaticMinimum = False
-    LeftAxis.LabelsMultiLine = True
-    LeftAxis.LabelsOnAxis = False
-    LeftAxis.Maximum = 101.000000000000000000
+      'Satisfaction with avg. trip speed')
+    Title.Visible = True
     Legend.Visible = False
-    RightAxis.TickLength = 5
-    View3D = False
-    View3DOptions.ZoomText = False
-    BevelOuter = bvNone
-    TabOrder = 7
+    BackColor = clWhite
+    Color = clWhite
     object BarSeries1: TBarSeries
-      Marks.ArrowLength = 5
-      Marks.Style = smsValue
-      Marks.Visible = True
-      SeriesColor = clRed
-      ValueFormat = '#,##0%'
-      XValues.DateTime = False
-      XValues.Name = 'X'
-      XValues.Multiplier = 1.000000000000000000
-      XValues.Order = loAscending
-      YValues.DateTime = False
-      YValues.Name = 'Bar'
-      YValues.Multiplier = 1.000000000000000000
-      YValues.Order = loNone
+      BarBrush.Color = clRed
     end
   end
   object Chart3: TChart
@@ -360,49 +290,14 @@ object Form1: TForm1
     Top = 164
     Width = 210
     Height = 165
-    AllowPanning = pmNone
-    AllowZoom = False
-    AnimatedZoomSteps = 13
-    BackWall.Brush.Color = clWhite
-    BackWall.Brush.Style = bsClear
-    Foot.AdjustFrame = False
-    LeftWall.Brush.Color = clWhite
-    MarginBottom = 0
-    MarginLeft = 0
-    MarginRight = 5
-    MarginTop = 0
-    Title.Brush.Color = clWhite
-    Title.Brush.Style = bsClear
-    Title.Color = clWhite
     Title.Text.Strings = (
-      #1056#1072#1089#1087#1088#1077#1076#1077#1083#1077#1085#1080#1077' '#1089#1082#1086#1088#1086#1089#1090#1077#1081' '#1087#1086' '#1087#1086#1083#1086#1089#1072#1084)
-    LeftAxis.Automatic = False
-    LeftAxis.AutomaticMaximum = False
-    LeftAxis.AutomaticMinimum = False
-    LeftAxis.LabelsMultiLine = True
-    LeftAxis.LabelsOnAxis = False
-    LeftAxis.Maximum = 135.000000000000000000
-    LeftAxis.Title.Caption = #1057#1082#1086#1088#1086#1089#1090#1100' ('#1082#1084'/'#1095')'
+      'Speed distribution by lane')
+    Title.Visible = True
     Legend.Visible = False
-    RightAxis.TickLength = 5
-    View3D = False
-    View3DOptions.ZoomText = False
-    BevelOuter = bvNone
-    TabOrder = 8
+    BackColor = clWhite
+    Color = clWhite
     object BarSeries2: TBarSeries
-      Marks.ArrowLength = 20
-      Marks.Style = smsValue
-      Marks.Visible = True
-      SeriesColor = clRed
-      ValueFormat = '#,##0.0'
-      XValues.DateTime = False
-      XValues.Name = 'X'
-      XValues.Multiplier = 1.000000000000000000
-      XValues.Order = loAscending
-      YValues.DateTime = False
-      YValues.Name = 'Bar'
-      YValues.Multiplier = 1.000000000000000000
-      YValues.Order = loNone
+      BarBrush.Color = clRed
     end
   end
   object Chart4: TChart
@@ -410,50 +305,14 @@ object Form1: TForm1
     Top = 372
     Width = 213
     Height = 173
-    AllowPanning = pmNone
-    AllowZoom = False
-    AnimatedZoomSteps = 13
-    BackWall.Brush.Color = clWhite
-    BackWall.Brush.Style = bsClear
-    Foot.AdjustFrame = False
-    LeftWall.Brush.Color = clWhite
-    MarginBottom = 0
-    MarginLeft = 0
-    MarginRight = 5
-    MarginTop = 0
-    Title.Brush.Color = clWhite
-    Title.Brush.Style = bsClear
-    Title.Color = clWhite
     Title.Text.Strings = (
-      #1056#1072#1089#1087#1088#1077#1076#1077#1083#1077#1085#1080#1077' '#1089#1090#1080#1083#1077#1081' '#1087#1086' '#1087#1086#1083#1086#1089#1072#1084)
-    LeftAxis.Automatic = False
-    LeftAxis.AutomaticMinimum = False
-    LeftAxis.LabelsMultiLine = True
-    LeftAxis.LabelsOnAxis = False
-    LeftAxis.Title.Caption = #1057#1082#1086#1088#1086#1089#1090#1100' ('#1082#1084'/'#1095')'
-    LeftAxis.Visible = False
+      'Style distribution by lane')
+    Title.Visible = True
     Legend.Visible = False
-    RightAxis.TickLength = 5
-    View3D = False
-    View3DOptions.ZoomText = False
-    BevelOuter = bvNone
-    TabOrder = 9
+    BackColor = clWhite
+    Color = clWhite
     object BarSeries3: TBarSeries
-      Marks.ArrowLength = 20
-      Marks.Style = smsValue
-      Marks.Visible = False
-      SeriesColor = clRed
-      ValueFormat = '#,##0.0'
-      BarWidthPercent = 100
-      MultiBar = mbNone
-      XValues.DateTime = False
-      XValues.Name = 'X'
-      XValues.Multiplier = 1.000000000000000000
-      XValues.Order = loAscending
-      YValues.DateTime = False
-      YValues.Name = 'Bar'
-      YValues.Multiplier = 1.000000000000000000
-      YValues.Order = loNone
+      BarBrush.Color = clRed
     end
   end
   object Button3: TButton
@@ -461,7 +320,7 @@ object Form1: TForm1
     Top = 8
     Width = 89
     Height = 33
-    Caption = #1048#1089#1089#1083#1077#1076#1086#1074#1072#1085#1080#1103
+    Caption = 'Research'
     TabOrder = 10
     OnClick = N3Click
   end
@@ -559,36 +418,36 @@ object Form1: TForm1
     Left = 80
     Top = 48
     object N1: TMenuItem
-      Caption = #1060#1072#1081#1083
+      Caption = 'File'
       object N2: TMenuItem
-        Caption = #1053#1072#1089#1090#1088#1086#1081#1082#1080
+        Caption = 'Settings'
         OnClick = N2Click
       end
       object N3: TMenuItem
-        Caption = #1048#1089#1089#1083#1077#1076#1086#1074#1072#1085#1080#1103
+        Caption = 'Research'
         OnClick = N3Click
       end
       object N4: TMenuItem
         Caption = '-'
       end
       object N9: TMenuItem
-        Caption = #1042#1099#1093#1086#1076
+        Caption = 'Exit'
         OnClick = N9Click
       end
     end
     object N5: TMenuItem
-      Caption = #1059#1087#1088#1072#1074#1083#1077#1085#1080#1077
+      Caption = 'Control'
       object N6: TMenuItem
-        Caption = #1057#1090#1072#1088#1090
+        Caption = 'Start'
         OnClick = N6Click
       end
       object N7: TMenuItem
-        Caption = #1055#1072#1091#1079#1072
+        Caption = 'Pause'
         OnClick = N7Click
       end
     end
     object N8: TMenuItem
-      Caption = #1054' '#1087#1088#1086#1077#1082#1090#1077
+      Caption = 'About'
     end
   end
 end

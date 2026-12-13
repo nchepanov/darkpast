@@ -1,9 +1,11 @@
 unit Unit2;
 
+{$mode delphi}{$H+}
+
 interface
 
 uses
-  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  LCLIntf, LCLType, SysUtils, Variants, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, Spin;
 
 type
@@ -45,7 +47,7 @@ var
   formresult:boolean;
 implementation
 uses Unit1;
-{$R *.dfm}
+{$R *.lfm}
 
 
 
@@ -63,19 +65,19 @@ Unit1.line:= line1.Value ;
 if strtoint(ss1.Text) >= 100 then Unit1.ss:=strtoint(ss1.Text) else
 begin
 Unit1.ss := 100;
-Application.MessageBox('Длина трассы не менее 100 метров','Неверно');
+Application.MessageBox('Track length at least 100 meters','Invalid value');
 end;
 if strtoint(ro1.Text)<=130  then Unit1.ro:=strtoint(ro1.Text) else
 begin
 Unit1.ro := 130;
-Application.MessageBox('Плотность потока не более 130 маш/км','Неверно');
+Application.MessageBox('Traffic density at most 130 cars/km','Invalid value');
 end;
 if strtoint(ro1.Text)<=10  then Unit1.ro:=10;
 
 if strtofloat(mu1.Text)<=1  then Unit1.mu:=strtofloat(mu1.Text) else
 begin
 Unit1.mu := 1;
-Application.MessageBox('Коэффициент трения покрытия не менее 1','Неверно');
+Application.MessageBox('Road friction coefficient at least 1','Invalid value');
 end;
  if Unit1.mu <0.3 then Unit1.mu := 0.3;
 
@@ -83,7 +85,7 @@ Unit1.reakt:=strtofloat(tr1.Text);
 if Unit1.reakt > 1 then
 begin
 Unit1.reakt := 1;
-Application.MessageBox('Время реакции не более секунды','Неверно');
+Application.MessageBox('Reaction time at most one second','Invalid value');
 end;
 if Unit1.reakt < 0.001 then Unit1.reakt := 0.001;
 Unit1.q1:=strtoint(a1.Text);

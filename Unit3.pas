@@ -1,16 +1,17 @@
 unit Unit3;
 
+{$mode delphi}{$H+}
+
 interface
 
 uses
-  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ComCtrls, TeEngine, Series, ExtCtrls, TeeProcs, Chart,
-  Spin, ActnMan, ActnColorMaps;
+  LCLIntf, LCLType, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, StdCtrls, ComCtrls, ExtCtrls, TAGraph, TASeries, TATypes, TALegend, Spin;
 
 type
   TForm3 = class(TForm)
     Chart1: TChart;
-    Series1: TFastLineSeries;
+    Series1: TLineSeries;
     Button1: TButton;
     ProgressBar1: TProgressBar;
     ComboBox1: TComboBox;
@@ -42,9 +43,9 @@ type
     a3: TEdit;
     Shape1: TShape;
     Shape2: TShape;
-    Series2: TFastLineSeries;
-    Series3: TFastLineSeries;
-    Series4: TFastLineSeries;
+    Series2: TLineSeries;
+    Series3: TLineSeries;
+    Series4: TLineSeries;
     Timer1: TTimer;
     procedure Edit1KeyPress(Sender: TObject; var Key: Char);
     procedure FormCreate(Sender: TObject);
@@ -66,7 +67,7 @@ var
   tmax:integer = 300;
 implementation
   uses Unit1;
-{$R *.dfm}
+{$R *.lfm}
 
 procedure TForm3.Edit1KeyPress(Sender: TObject; var Key: Char);
 begin
@@ -79,7 +80,7 @@ end;
 procedure TForm3.FormCreate(Sender: TObject);
 var d:integer;
 begin
-Form3.Height:= screen.WorkAreaHeight;
+Form3.Height:= screen.WorkAreaHeight - 28;
 Form3.Width:= screen.WorkAreaWidth;
 Form3.Top := 0;   Form3.Left := 0;
 d := (Form3.ClientWidth - Edit3.Left - Edit3.Width) div 2;
@@ -93,8 +94,21 @@ Label2.Left := label2.Left + d;
 Label3.Left := label3.Left + d;
 Label4.Left := label4.Left + d;
 GroupBox1.Left := (Form3.ClientWidth-GroupBox1.Width) div 2;
+GroupBox1.Height := GroupBox1.Height + 32;
+Label4.Font.Height := -12;  // macOS text is wider; keep it clear of the combo box
+Label12.Font.Height := -10; Label12.Left := Label12.Left - 4;
+Label1.Left := Label1.Left - 12;  // "from" is wider than the Russian "ot"
+ComboBox1.Left := ComboBox1.Left - 24; ComboBox1.Width := ComboBox1.Width - 14;
 Chart1.Height := Form3.ClientHeight - Groupbox1.Height - Groupbox1.Top - 10;
 Form3.ComboBox1Change(sender);
+Chart1.Title.Font.Color := clBlack;
+Chart1.LeftAxis.Marks.LabelFont.Color := clBlack;
+Chart1.BottomAxis.Marks.LabelFont.Color := clBlack;
+Chart1.LeftAxis.Title.LabelFont.Color := clBlack;
+Chart1.Legend.Font.Color := clBlack;
+Chart1.Legend.BackgroundBrush.Color := clWhite;
+Chart1.Legend.Visible := true;
+Chart1.Legend.Alignment := laBottomCenter;
 end;
 
 procedure TForm3.ss1KeyPress(Sender: TObject; var Key: Char);
@@ -166,29 +180,29 @@ case ComboBox1.ItemIndex of
 end;
 
 
-function obgon(c1,c2:integer):boolean; //Процедура проверки был ли обгон
+function obgon(c1,c2:integer):boolean; //Procedure to check whether overtaking occurred
 begin
 result  := false;
- if (abs(m[c2].x - m[c2].prevx) <= 40*dt) //если расстояние характерное
+ if (abs(m[c2].x - m[c2].prevx) <= 40*dt) //if the distance is typical
   then
     begin
     if (m[c2].x >= m[c1].x) and (m[c2].prevx <= m[c1].x) then result:=true
    end
-  else    //если был переход через критическую точку, то условие немного другое
+  else    //if the critical point was crossed, the condition is slightly different
    begin
     if (((m[c2].x <=m[c1].x)and(m[c2].prevx <=m[c1].x))OR ((m[c2].x >=m[c1].x)and(m[c2].prevx >=m[c1].x))) then  result:=true;
    end;
-   if m[c2].x = m[c2].prevx then result := false;  //если не было перемещения то не было и обгона
+   if m[c2].x = m[c2].prevx then result := false;  //if there was no movement there was no overtaking
    if (c2=0) or (c1=0) then result := false;
 end;
 
-function dist(x1,x2:real):real;   //пусть машина 1 дальше машины 2, тогда это расстояние между ними
+function dist(x1,x2:real):real;   //let car 1 be ahead of car 2, then this is the distance between them
 begin
 result := x1-x2;
 if result < 0 then  result:= result + ss;
 end;
 
-//инициализация ссылок
+//initialization of references
 
 procedure InitLinks;
 var i,j:integer;
@@ -217,17 +231,17 @@ for i := 1 to  n*line do
 end;
 
 
-//Инициализация всего
+//Initialization of everything
 procedure Initialize;
 var i,j,k,o,u,p1,p2,p3,pall1,pall2,pall3:integer;
     l,dl:real;
 begin
 randomize;
 n1 := 0; n2:=0;n3:=0;
- n := Round(ro*ss/1000);//рассчет кол-ва машин на одной полосе
+ n := Round(ro*ss/1000);//calculation of the number of cars in one lane
  if n < 4  then n := 4;
- // ------------Инициализация графики
- dmax := Form1.Chart1.Top - 3*Form1.BitBtn1.Top-Form1.BitBtn1.Height;  //рассчет масштабирования
+ // ------------Graphics initialization
+ dmax := Form1.Chart1.Top - 3*Form1.BitBtn1.Top-Form1.BitBtn1.Height;  //scaling calculation
  lbarmax := 100;
  repeat
   begin
@@ -235,13 +249,14 @@ n1 := 0; n2:=0;n3:=0;
  lbar := ss/nbar ;
  space := line*d *2/ 3;
  dbar := line*d;
- px := c.Width / lbar;   //коэффициент рисования
+ px := c.Width / lbar;   //drawing coefficient
  lbarmax:=lbarmax+1;
   end
  until (dbar*nbar+(nbar-1)*space)*px+1 < dmax;
  c.height:=Round((dbar*nbar+(nbar-1)*space)*px+1)+top;
+ c.Canvas.Brush.Color := clWhite; c.Canvas.FillRect(0,0,c.Width,c.Height);
  y0 := Form1.BitBtn1.Height+Form1.BitBtn1.Top+(Form1.Chart1.Top- Form1.BitBtn1.Height-Form1.BitBtn1.Top-c.Height) div 2;
- l :=  (ss)/n; //5 + random*2; //расстояние между машиными
+ l :=  (ss)/n; //5 + random*2; //distance between cars
 
 p1 := 0; p2 := 0; p3 := 0;
 pall1 := 0; pall2 := 0; pall3 := 0;
@@ -250,24 +265,24 @@ pall1 := 0; pall2 := 0; pall3 := 0;
  pall3 := Round(n*line*q3 / (q1+q2+q3));
  pall2 := n*line-pall1-pall3;
 if pall2 < 0 then pall2 := 0;
-//---------------------цикл по машинам на полосе
- for j := 1 to line do    //цикл по полосам
+//---------------------loop over cars in a lane
+ for j := 1 to line do    //loop over lanes
   begin
- dl := random(ss);       //смещение между машинами разных полос
+ dl := random(ss);       //offset between cars of different lanes
 for i := 1 to n do
  begin
 
-  k := (j-1)*n+i;     //номер машины в общем массиве
-  m[k].l := 3+random*2;  //длина машины
-   m[k].x := (i-1)*l+dl; //координата
+  k := (j-1)*n+i;     //car number in the common array
+  m[k].l := 3+random*2;  //car length
+   m[k].x := (i-1)*l+dl; //coordinate
   if l - 5 > 0 then m[k].x := m[k].x - random(round(l-5));
    if m[k].x > ss then m[k].x := m[k].x - ss;
 {if i <> 1 then    := m[(j-1)*n+i-1].x + 0.2*l+random*l*0.8+ (m[(j-1)*n+i-1].l + m[k].l) / 2
           else  m[k].x := 0.2*l+random*l*0.8;  }
-  m[k].v := 0;     //скорость
-  m[k].s := 0;     //путь
-  m[k].tr := reakt*random;  //время реакции
-  m[k].t0 := 0;     //Время в пробке
+  m[k].v := 0;     //speed
+  m[k].s := 0;     //distance traveled
+  m[k].tr := reakt*random;  //reaction time
+  m[k].t0 := 0;     //Time in traffic jam
   m[k].t1 := 0;
   m[k].agr := 0;
     while  not ((m[k].agr=1) or (m[k].agr=2) or (m[k].agr=3)) do
@@ -292,22 +307,19 @@ for i := 1 to n do
     end;
    end;
 
-  m[k].m := j;       //номер полосы
+  m[k].m := j;       //lane number
   m[k].shadow := 0;
   m[k].lx := -0.00001;
-  m[k].tang :=0;          //тангенс угла поворота
-  m[k].v0 := (60 + 10*random(8))*5/18; //желаемая скорость
+  m[k].tang :=0;          //tangent of the steering angle
+  m[k].v0 := (60 + 10*random(8))*5/18; //desired speed
  end;
 end;
  t := dt;
  InitLinks;
- Form1.Chart3.Series[0].Clear;
+ Form1.BarSeries2.Clear;
  for i := 1 to line do
   begin
-   Form1.Chart3.Series[0].AddXY(i,0);
-   Form1.Chart4.Series[0].AddxY(i,0);
-   Form1.Chart4.Series[0].AddxY(i,0);
-   Form1.Chart4.Series[0].AddxY(i,0);
+   Form1.BarSeries2.AddXY(i,0);
   end;
 end;
 
@@ -317,26 +329,26 @@ begin
  result := mins[a,1]+mins[a,2]*abs(v)*18/5;
 end;
 
-procedure Change(i:integer);   {процедура перемены ссылок при обгоне}
+procedure Change(i:integer);   {procedure to swap references on overtaking}
 var j,a0,a1:integer;
  begin
-   for j := 1 to line do    {цикл по передним машинам}
+   for j := 1 to line do    {loop over cars ahead}
     begin
      if (m[i].log[1,j]<>0)  and (m[i].log[2,j]<>0) then
      begin
      if (obgon(m[i].log[1,j],i))  then
       begin
-      a0 := i;   {я}
-      a1 := m[i].log[1,j];  {впередиидущая машина}
-      m[a0].log[2,j] := m[a0].log[1,j];        {задняя стала передней}
-      m[a0].log[1,j] := m[a1].log[1,j]; {передней стала та которая впереди у той которую обогнали}
+      a0 := i;   {me}
+      a1 := m[i].log[1,j];  {car ahead}
+      m[a0].log[2,j] := m[a0].log[1,j];        {the rear one became the front one}
+      m[a0].log[1,j] := m[a1].log[1,j]; {the front one became the one ahead of the car that was overtaken}
       m[a1].log[1,m[a0].m]:= m[a1].log[2,m[a0].m];
       m[a1].log[2,m[a0].m] := m[a0].log[2,m[a0].m];
       end;
     if obgon(i,m[i].log[2,j]) then
       begin
-      a0 := i;   {я}
-      a1 := m[i].log[2,j];  {позадиидущая машина}
+      a0 := i;   {me}
+      a1 := m[i].log[2,j];  {car behind}
       m[a0].log[1,j] := m[a0].log[2,j];
       m[a0].log[2,j] := m[a1].log[2,j];
       m[a1].log[2,m[a0].m]:= m[a1].log[1,m[a0].m];
@@ -346,7 +358,7 @@ var j,a0,a1:integer;
     end;
  end;
 
-function  GoOtherLine(i,k:integer):boolean;   //Возможно ли перестроение машины i на полосу k
+function  GoOtherLine(i,k:integer):boolean;   //Is it possible for car i to change to lane k
 var s1,s2:real;
 begin
  result := false;
@@ -365,7 +377,7 @@ begin
  if (m[i].x + m[i].l/2 < m[m[i].log[1,k]].x +m[m[i].log[1,k]].l/2) and (m[i].x + m[i].l/2 > m[m[i].log[1,k]].x -m[m[i].log[1,k]].l/2) then result := false;
 end;
 
-function Xdistance(i:integer):real;  //расстояние необходимое дял обгона передней машины от i
+function Xdistance(i:integer):real;  //distance needed for i to overtake the car ahead
 var t,s,v:real;
 begin
 if m[i].log[1,m[i].m] = i then result := ss else
@@ -378,16 +390,16 @@ end;
 end;
 
 
-function tangens(i:integer):real; //тангенс угла поворота
+function tangens(i:integer):real; //tangent of the steering angle
 var r:real;
 begin
 r := sqr(m[i].v)/mu/g;
-if r <0.35*d then r := 0.35*d;  //минимальный радиус повортота равен 0,35*(ширина полосы)
+if r <0.35*d then r := 0.35*d;  //minimum turning radius equals 0.35*(lane width)
 result := d/(2*sqrt(d*(r-d/4)));
 end;
 
 
-procedure Simulation;         //симуляция
+procedure Simulation;         //simulation
 var i,i1,k:integer;
      dx,s,sm:Real;
 begin
@@ -396,11 +408,11 @@ begin
   dt:=dtn;
   for i := 1 to n*line do
    begin
-   dx := m[i].v*dt;       //перемещение
-   m[i].prevx := m[i].x;    //предыдущая координата
-      m[i].x := m[i].x + dx;    //изменение координаты
-      m[i].s := m[i].s + dx;     //изменение пути
-  //если перестроение
+   dx := m[i].v*dt;       //displacement
+   m[i].prevx := m[i].x;    //previous coordinate
+      m[i].x := m[i].x + dx;    //coordinate change
+      m[i].s := m[i].s + dx;     //distance change
+  //if lane change
    if (m[i].tang > 0) and (m[i].t0 <=0) then
     begin
     m[i].tang := tangens(i);
@@ -427,15 +439,15 @@ begin
          m[i].lx := -0.0001;
        end;
     end;
-    //конец перестроения
-      if m[i].x >= ss then m[i].x := m[i].x -ss; {проверка на критический переход}
- {Номер впередиидущей машины}
+    //end of lane change
+      if m[i].x >= ss then m[i].x := m[i].x -ss; {check for critical crossing}
+ {Number of the car ahead}
    if m[i].lx < d/2 then i1 := m[i].log[1,m[i].m] else i1 := m[i].log[1,m[i].shadow];
    if (m[m[i].log[2,m[i].m]].v0-minS[2,5] > m[i].v0) and  (dist(m[m[i].log[1,m[i].m]].x,m[i].x)>2*smin(m[i].v,2)) then m[i].t1 := m[i].t1 + dt else m[i].t1 := 0;
    if m[i1].x < m[i].x then
-   s := m[i1].x+ss-m[i].x-(m[i].l+m[i1].l)/2 else s := m[i1].x-m[i].x-(m[i].l+m[i1].l)/2; {рассчет расстояния между машинами}
-   sm := smin(m[i].v,m[i].agr); {рассчет эс минимальное}
-{---Начало блока ЛОГИКА ВОДИТЕЛЯ---------}
+   s := m[i1].x+ss-m[i].x-(m[i].l+m[i1].l)/2 else s := m[i1].x-m[i].x-(m[i].l+m[i1].l)/2; {calculation of the distance between cars}
+   sm := smin(m[i].v,m[i].agr); {calculation of minimum s}
+{---Start of DRIVER LOGIC block---------}
  if m[i].t0 = 0 then
     begin
        if (s < 0) then
@@ -445,7 +457,7 @@ begin
                 m[i1].t0 := t1;
                 m[i].t0 := t1+10;
                 atek:= m[i].v*0.5; m[i].v := m[i1].v*0.5; m[i1].v := atek; 
-               end //atek используется в качестве буфера
+               end //atek is used as a buffer
               else
                begin
                 m[i].t0 := m[i1].t0+10;
@@ -457,7 +469,7 @@ begin
          if m[i].tr <= 0 then
           begin
             m[i].tr := reakt;
-//--------------Алгоритм перестроения-------------      and (m[i].v + minS[m[i].agr,5] <= m[i].v0)
+//--------------Lane change algorithm-------------      and (m[i].v + minS[m[i].agr,5] <= m[i].v0)
             if (m[i].tang <= 0)  then
             begin
               for k := m[i].m-1 to m[i].m +1 do
@@ -497,7 +509,7 @@ begin
                  end;
                end;
               end;    
-//--------------конец перестроения--------------------}
+//--------------end of lane change--------------------}
            if s-sm<=0  then atek := -mu*g
            else
             begin
@@ -524,18 +536,18 @@ begin
       m[i].t0 := m[i].t0 - dt;
       if m[i].t0 < 0 then m[i].t0 := 0;
      end;
-//-------КОНЕЦ АЛГОРИТМА ЛОГИКИ ВОИТЕЛЯ!!! atek=ускорение---------------------------------------------
+//-------END OF DRIVER LOGIC ALGORITHM!!! atek=acceleration---------------------------------------------
      m[i].a := atek;
-     m[i].v := m[i].v + atek*dt;  //Изменение скорости машины
-    if m[i].v < 0 then m[i].v := 0;   //Если затормозили до нуля, то не даем машине поехать назад
+     m[i].v := m[i].v + atek*dt;  //Change of car speed
+    if m[i].v < 0 then m[i].v := 0;   //If braked to zero, do not let the car go backwards
 
   end;//endfor
 
   for i := 1 to n*line do
-   begin                   //изменить все ссылки
+   begin                   //change all references
    Change(i);
    end;
-  t := t + dt;   //время
+  t := t + dt;   //time
   go := true;
   end;
 
@@ -552,19 +564,19 @@ Unit1.line:= line1.Value ;
 if strtoint(ss1.Text) >= 100 then Unit1.ss:=strtoint(ss1.Text) else
 begin
 Unit1.ss := 100;
-Application.MessageBox('Длина трассы не менее 100 метров','Неверно');
+Application.MessageBox('Track length at least 100 meters','Invalid value');
 end;
 if strtoint(ro1.Text)<=130  then Unit1.ro:=strtoint(ro1.Text) else
 begin
 Unit1.ro := 130;
-Application.MessageBox('Плотность потока не более 130 маш/км','Неверно');
+Application.MessageBox('Traffic density at most 130 cars/km','Invalid value');
 end;
 if strtoint(ro1.Text)<=10  then Unit1.ro:=10;
 
 if strtofloat(mu1.Text)<=1  then Unit1.mu:=strtofloat(mu1.Text) else
 begin
 Unit1.mu := 1;
-Application.MessageBox('Коэффициент трения покрытия не менее 1','Неверно');
+Application.MessageBox('Road friction coefficient at least 1','Invalid value');
 end;
  if Unit1.mu <0.3 then Unit1.mu := 0.3;
 
@@ -572,17 +584,17 @@ Unit1.reakt:=strtofloat(tr1.Text);
 if Unit1.reakt > 1 then
 begin
 Unit1.reakt := 1;
-Application.MessageBox('Время реакции не более секунды','Неверно');
+Application.MessageBox('Reaction time at most one second','Invalid value');
 end;
 if Unit1.reakt < 0.001 then Unit1.reakt := 0.001;
 Unit1.q1:=strtoint(a1.Text);
 Unit1.q2:=strtoint(a2.Text) ;
 Unit1.q3:=strtoint(a3.Text);
 //------------------------------------------------------------------------------
- Chart1.Series[0].Clear;
- Chart1.Series[1].Clear;
- Chart1.Series[2].Clear;
- Chart1.Series[3].Clear;
+ Series1.Clear;
+ Series2.Clear;
+ Series3.Clear;
+ Series4.Clear;
  min := strtofloat(Edit1.Text);
  max := strtofloat(Edit2.Text);
  step := strtofloat(Edit3.Text);
@@ -621,13 +633,13 @@ Unit1.q3:=strtoint(a3.Text);
  Progressbar1.min := 0;
  tek := min;
  Chart1.Title.Text.Clear;
- Chart1.Title.Text.Add('Зависимость удовлетворенности средней скоростью от '+ ComboBox1.Text);
+ Chart1.Title.Text.Add('Dependence of average speed satisfaction on '+ ComboBox1.Text);
  case ComboBox1.ItemIndex of
- 0: Chart1.Title.Text.Add('line='+inttostr(line) + ';  S='+inttostr(ss) + ';  ro='+ inttostr(ro)+'; mu='+formatfloat('0.###',mu)+';  Tr='+ formatfloat('0.###',reakt)+';  Cоотношение стилей '+inttostr(q1)+':'+ inttostr(q2)+':'+ inttostr(q3));
- 1: Chart1.Title.Text.Add('line='+inttostr(line) + ';  S='+inttostr(ss) + ';  ro='+ inttostr(ro)+'; mu='+formatfloat('0.###',mu)+';  Tr='+ formatfloat('0.###',reakt)+';  Cоотношение стилей '+inttostr(q1)+':'+ inttostr(q2)+':'+ inttostr(q3));
- 2: Chart1.Title.Text.Add('line='+inttostr(line) + ';  S='+inttostr(ss) + ';  ro='+ inttostr(ro)+'; mu='+formatfloat('0.###',mu)+';  Tr='+ formatfloat('0.###',reakt)+';  Cоотношение стилей '+inttostr(q1)+':'+ inttostr(q2)+':'+ inttostr(q3));
- 3: Chart1.Title.Text.Add('line='+inttostr(line) + ';  S='+inttostr(ss) + ';  ro='+ inttostr(ro)+'; mu='+formatfloat('0.###',mu)+';  Tr='+ formatfloat('0.###',reakt)+';  Cоотношение стилей '+inttostr(q1)+':'+ inttostr(q2)+':'+ inttostr(q3));
- 4: Chart1.Title.Text.Add('line='+inttostr(line) + ';  S='+inttostr(ss) + ';  ro='+ inttostr(ro)+'; mu='+formatfloat('0.###',mu)+';  Tr='+ formatfloat('0.###',reakt)+';  Cоотношение стилей '+inttostr(q1)+':'+ inttostr(q2)+':'+ inttostr(q3));
+ 0: Chart1.Title.Text.Add('line='+inttostr(line) + ';  S='+inttostr(ss) + ';  ro='+ inttostr(ro)+'; mu='+formatfloat('0.###',mu)+';  Tr='+ formatfloat('0.###',reakt)+';  Style ratio '+inttostr(q1)+':'+ inttostr(q2)+':'+ inttostr(q3));
+ 1: Chart1.Title.Text.Add('line='+inttostr(line) + ';  S='+inttostr(ss) + ';  ro='+ inttostr(ro)+'; mu='+formatfloat('0.###',mu)+';  Tr='+ formatfloat('0.###',reakt)+';  Style ratio '+inttostr(q1)+':'+ inttostr(q2)+':'+ inttostr(q3));
+ 2: Chart1.Title.Text.Add('line='+inttostr(line) + ';  S='+inttostr(ss) + ';  ro='+ inttostr(ro)+'; mu='+formatfloat('0.###',mu)+';  Tr='+ formatfloat('0.###',reakt)+';  Style ratio '+inttostr(q1)+':'+ inttostr(q2)+':'+ inttostr(q3));
+ 3: Chart1.Title.Text.Add('line='+inttostr(line) + ';  S='+inttostr(ss) + ';  ro='+ inttostr(ro)+'; mu='+formatfloat('0.###',mu)+';  Tr='+ formatfloat('0.###',reakt)+';  Style ratio '+inttostr(q1)+':'+ inttostr(q2)+':'+ inttostr(q3));
+ 4: Chart1.Title.Text.Add('line='+inttostr(line) + ';  S='+inttostr(ss) + ';  ro='+ inttostr(ro)+'; mu='+formatfloat('0.###',mu)+';  Tr='+ formatfloat('0.###',reakt)+';  Style ratio '+inttostr(q1)+':'+ inttostr(q2)+':'+ inttostr(q3));
  end;
  
  while tek <= max do
@@ -649,10 +661,11 @@ Unit1.q3:=strtoint(a3.Text);
     begin
     simulation;
     ProgressBar1.Position :=Round((((tek-min-step)*100)/((max-min)*100)+t/tmax*(step*100/((max-min)*100)))*100);
+    if Round(t/dt) mod 200 = 0 then Application.ProcessMessages;
    end;
   Chart1.Repaint;
 
-//-------------статистические рассчеты-----------
+//-------------statistical calculations-----------
   n1:=0;n2:=0;n3:=0;
  vpall1 := 0;
  vpall2 := 0;
@@ -664,7 +677,7 @@ Unit1.q3:=strtoint(a3.Text);
      case m[i].agr of
       1:
        begin
-        inc(n1);                             //количество машин данного типа
+        inc(n1);                             //number of cars of this type
         vpall1 := vpall1 + m[i].s/t/m[i].v0;
        end;
       2:
@@ -683,10 +696,10 @@ Unit1.q3:=strtoint(a3.Text);
    if n1 <> 0 then  vsrp1 := vpall1/n1 else vsrp1 := 0;
    if n2 <> 0 then  vsrp2 := vpall2/n2 else vsrp2 := 0;
    if n3 <> 0 then  vsrp3 := vpall3/n3 else vsrp3 := 0;
-    Chart1.Series[3].AddXY(tek,vsrp3*100);
-    Chart1.Series[2].AddXY(tek,vsrp2*100);
-    Chart1.Series[1].AddXY(tek,vsrp1*100);
-    Chart1.Series[0].AddXY(tek,vsrp*100);
+    Series4.AddXY(tek,vsrp3*100);
+    Series3.AddXY(tek,vsrp2*100);
+    Series2.AddXY(tek,vsrp1*100);
+    Series1.AddXY(tek,vsrp*100);
   tek := tek + step;
   end;
     mytime := TimeToStr(time);
@@ -695,7 +708,7 @@ Unit1.q3:=strtoint(a3.Text);
      mytime[pos(':',mytime)] := '-';
    end;
    mytime := mytime + '.bmp';
-  Chart1.SaveToBitmapFile(myTime);
+  Chart1.SaveToBitmapFile(GetUserDir + myTime);
 Button1.Enabled := true;
 ComboBox1.Enabled := true;
 Progressbar1.Position := 0;
